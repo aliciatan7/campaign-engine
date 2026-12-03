@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700;900&family=Lato:wght@400;700&display=swap">
+<style>
+/* Campaign page: one per campaign. Tabs: Brief, Touchpoints (one column per buyer stage, customer-facing only), Channels (Calendar first: a timeline of every stream; then a sub-tab per channel: its plan, then every piece folded on its preview, then its steps; the review is a closed fold at the bottom), To-dos (everything a person still has to do, in one table), Results.
+   CXL web system: teal primary, red for emphasis, beige ground, Work Sans 900 headings, Lato body. */
+:root {
+  --teal: #6ce5e8; --red: #d61f2c; --bg: #faf7ef; --card: #ffffff; --text: #000000; --muted: #4f4a40; --line: #e7e1d3; --soft: #f2eee3;
+  --on-teal: #000000; --on-red: #ffffff; --you-bg: #000000; --you-fg: #ffffff;
+  --font-heading: 'Work Sans', system-ui, sans-serif; --font-body: 'Lato', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121212; --card: #1d1d1b; --text: #f4f1ea; --muted: #b9b3a6; --line: #34322d; --soft: #24231f; --you-bg: #f4f1ea; --you-fg: #000000; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121212; --card: #1d1d1b; --text: #f4f1ea; --muted: #b9b3a6; --line: #34322d; --soft: #24231f; --you-bg: #f4f1ea; --you-fg: #000000; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 400 16px/1.55 var(--font-body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 32px 64px; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); line-height: 1.2; margin: 0 0 10px; text-wrap: balance; }
+h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 900; }
+h2 { font-size: 22px; font-weight: 900; }
+h3 { font-size: 18px; font-weight: 700; margin-top: 18px; }
+h4, h5, h6 { font-size: 16px; font-weight: 700; margin-top: 14px; }
+p { margin: 0 0 10px; max-width: 72ch; }
+a { color: inherit; text-decoration-color: var(--teal); text-decoration-thickness: 2px; }
+code { font-size: 0.9em; background: var(--soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; white-space: pre-wrap; }
+blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--teal); color: var(--muted); }
+ul, ol { margin: 0 0 10px; padding-left: 20px; }
+li { margin: 3px 0; }
+li.sub { margin-left: 18px; list-style: circle; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.meta { color: var(--muted); font-size: 15px; margin-bottom: 18px; font-variant-numeric: tabular-nums; }
+.stages { display: flex; gap: 4px; margin-bottom: 6px; }
+.stages span { flex: 1; height: 8px; border-radius: 999px; background: var(--line); }
+.stages span.done { background: var(--teal); }
+.stages span.now { background: linear-gradient(90deg, var(--teal), var(--red)); }
+.stage-label { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+.tabs, .subtabs, .views { display: flex; gap: 4px; flex-wrap: wrap; }
+.tabs { border-bottom: 2px solid var(--line); margin-bottom: 22px; }
+.tabs button { font: 700 15px var(--font-heading); padding: 10px 14px; border: 0; background: none; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--teal); }
+.subtabs, .views { margin-bottom: 18px; }
+.subtabs button, .views button { font: 700 14px var(--font-heading); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; }
+.subtabs button[aria-selected="true"], .views button[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.panel, .subpanel, .view { display: none; }
+.panel.active, .subpanel.active, .view.active { display: block; }
+.card { background: var(--card); border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); margin-bottom: 16px; min-width: 0; }
+.glance { border-top: 4px solid var(--teal); }
+.glance ul { margin: 0; }
+.lede { color: var(--muted); }
+.secs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 24px; margin-bottom: 18px; }
+.sec { min-width: 0; }
+.sec h3 { margin-top: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.sec:has(table) { grid-column: 1 / -1; }
+.tw { overflow-x: auto; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-heading); font-weight: 700; font-size: 14px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
+/* The step number comes from the workflow file, not a CSS counter: counters do not reset inside hidden tabs. */
+.steps li .n { color: var(--muted); min-width: 1.6em; font-variant-numeric: tabular-nums; }
+.steps li .t { flex: 1; min-width: 0; }
+/* Pills: capped width, full text on hover and in the title tooltip. */
+.pill { display: inline-block; max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--text); }
+.pill.you { background: var(--you-bg); color: var(--you-fg); }
+.pill.tool { background: transparent; border: 1px solid var(--line); }
+.pill.ship { background: var(--teal); color: var(--on-teal); }
+.pill.fix { background: var(--red); color: var(--on-red); }
+.pill.check { background: var(--soft); border: 1px solid var(--red); }
+.pill.dm { background: var(--red); color: var(--on-red); font-size: 14px; }
+details { background: var(--card); border-radius: 10px; padding: 10px 16px; margin-bottom: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+details details { box-shadow: none; border: 1px solid var(--line); }
+summary { cursor: pointer; font-family: var(--font-heading); font-weight: 700; }
+summary .pill { margin-left: 8px; }
+details[open] > summary { margin-bottom: 10px; }
+.group-title { font-family: var(--font-heading); font-weight: 900; font-size: 16px; margin: 20px 0 8px; }
+.rec { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rec .lvl { grid-row: span 3; }
+.rec .act { padding-top: 2px; }
+.rec .where { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rec .what { font-weight: 700; }
+.steps li .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+/* Starter prompts: a copy pill; the prompt itself shows in a tooltip on hover or keyboard focus. */
+.cp { position: relative; display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--teal); background: transparent; color: var(--text); font: 700 12px var(--font-heading); cursor: pointer; white-space: nowrap; }
+.cp:hover, .cp:focus-visible { background: var(--teal); color: var(--on-teal); }
+.cp svg { width: 12px; height: 12px; flex: none; }
+.cp .tip { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: max-content; max-width: min(44ch, 80vw); white-space: normal; text-align: left; font: 400 13px/1.45 var(--font-body); background: var(--text); color: var(--bg); padding: 8px 10px; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
+.cp.left .tip { right: auto; left: 0; }
+.cp:hover .tip, .cp:focus-visible .tip, .cp.show .tip { display: block; }
+.empty { color: var(--muted); font-style: italic; margin: 0; }
+.scale { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 2px 10px; border-radius: 999px; font: 900 14px var(--font-heading); letter-spacing: .02em; background: var(--teal); color: var(--on-teal); }
+.scale.big { background: var(--red); color: var(--on-red); }
+.family { font-size: 14px; color: var(--muted); margin: -8px 0 14px; }
+.family a { font-weight: 700; color: var(--text); }
+.links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.link-card { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); border-top: 4px solid var(--teal); min-width: 0; }
+.link-card .rel { font-size: 13px; color: var(--muted); }
+/* Review summary, inside the closed fold at the bottom of the Channels tab. Its words are budgeted on their own, so it ends with the marker comment. */
+.qa-summary { border-top: 4px solid var(--red); }
+.qa-summary ol { margin-bottom: 12px; }
+.selfnote { font-size: 13px; color: var(--muted); }
+.ext { font-size: 14px; margin: 0 0 10px; }
+/* Previews: a piece as it will look. Images are labelled boxes, never generated. */
+.pv { border: 1px solid var(--line); border-radius: 10px; background: var(--card); max-width: 560px; margin: 0 0 12px; overflow: hidden; }
+.pv-head { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.pv-head .from { font-weight: 700; }
+.pv-head .subj { font-weight: 700; font-size: 15px; }
+.pv-head .pre { color: var(--muted); }
+.pv-body { padding: 12px 14px; white-space: pre-line; }
+.pv-btn { display: inline-block; margin: 4px 0 2px; padding: 8px 16px; border-radius: 6px; background: var(--text); color: var(--bg); font: 700 14px var(--font-heading); }
+.pv-img { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 180px; padding: 16px; background: var(--soft); color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); }
+.pv-img .on-img { display: block; font: 900 20px/1.2 var(--font-heading); color: var(--text); margin-bottom: 6px; }
+.pv-ad .pv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.pv-ad .pv-foot .hl { font-weight: 700; }
+.pv-ad .pv-foot .pv-btn { margin: 0; flex: none; }
+.counts { font-size: 13px; color: var(--muted); margin: -4px 0 12px; }
+/* Channels, Calendar sub-tab: the timeline, then the day-by-day grid. frameworks/campaign-page.md, The calendar, has the markup. */
+.cal{table-layout:fixed;min-width:680px;font-size:13px}.cal th{text-align:center}.cal td{height:72px;padding:4px;border:1px solid var(--line);background:var(--card);vertical-align:top}.dn{font-size:12px;color:var(--muted);margin-bottom:3px}
+.chip{display:block;width:100%;text-align:left;font:400 12px/1.25 var(--font-body);padding:2px 5px;border-radius:5px;margin-bottom:3px;border:1px solid transparent;overflow-wrap:anywhere}
+.chip.email{background:var(--text);color:var(--bg)}.chip.newsletter{background:var(--teal);color:var(--on-teal)}.chip.nurture{background:var(--soft);border:1px dashed var(--muted)}.chip.hesh{background:var(--card);border-color:var(--text)}.chip.cxl{background:var(--card);border-color:var(--teal)}.chip.webinar{background:var(--red);color:var(--on-red);font-weight:700}.chip.key{font-weight:700;padding-left:0}.chip.proposed{background:var(--card);border:1px dashed var(--red)}
+.tlw{min-width:780px;font-size:12px;position:relative}.tgrid{position:absolute;top:0;bottom:0;left:118px;right:16px;pointer-events:none}.tgrid i{position:absolute;top:0;bottom:0;width:1px;background:var(--line);opacity:.65}.tgrid i.w{background:var(--muted);opacity:.45}.tr{position:relative;z-index:1}.tr{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.tl-n{flex:0 0 118px;padding:6px 8px 6px 0;font:700 12px/1.25 var(--font-heading)}.tt{position:relative;flex:1 1 auto}.tw-h{flex:1 1 auto;display:flex;font:700 12px var(--font-heading);color:var(--muted)}.tw-h span{flex:1 1 0;padding:4px 0 4px 3px;white-space:nowrap}
+.tm{position:absolute;top:5px;transform:translateX(-50%);height:20px;line-height:18px;min-width:20px;text-align:center;padding:0 4px;border-radius:999px;font:700 11px/18px var(--font-body);border:1px solid transparent;white-space:nowrap;cursor:default}.tm.e{background:var(--text);color:var(--bg)}.tm.n{background:var(--teal);color:var(--on-teal)}.tm.w{background:var(--red);color:var(--on-red)}.tm.h{background:var(--card);border-color:var(--text)}.tm.c{background:var(--card);border-color:var(--teal)}
+.tb{position:absolute;height:20px;line-height:18px;padding:0 6px;border-radius:5px;font:700 11px/18px var(--font-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid transparent;box-sizing:border-box}.tb.k{min-width:52px}.tb.nu{min-width:28px}.tb.k,.tb.nu{overflow:visible;text-overflow:clip}.tlw{padding-right:16px}.tb.o{background:var(--teal);color:var(--on-teal)}.tb.k{background:var(--text);color:var(--bg)}.tb.h{background:var(--soft);border-color:var(--line);color:var(--muted)}.tb.p{background:var(--soft);border-color:var(--muted)}.tb.nu{background:var(--soft);border:1px dashed var(--muted)}
+.tm.dot{top:10px;height:12px;width:12px;min-width:0;padding:0;border-radius:50%}.tm:hover,.tm:focus{outline:2px solid var(--teal);outline-offset:1px;z-index:6}.tr:hover,.tr:focus-within{z-index:7}.tm:hover::after,.tm:focus::after{content:attr(data-t);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--text);color:var(--bg);font:400 12px/1.3 var(--font-body);padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none;z-index:8}.tm.end:hover::after,.tm.end:focus::after{left:auto;right:0;transform:none}.tm.start:hover::after,.tm.start:focus::after{left:0;transform:none}.tm.c.dot{border:2px solid var(--teal)}.tlw{padding-top:4px}
+.calf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.calf .chip{width:auto;margin:0;cursor:pointer;font-size:13px;padding:4px 8px}.calf .chip.key{padding-left:8px;border-color:var(--line)}.calf .chip[aria-pressed="false"]{opacity:.35;text-decoration:line-through}
+.cal.off-email .chip.email,.cal.off-newsletter .chip.newsletter,.cal.off-nurture .chip.nurture,.cal.off-hesh .chip.hesh,.cal.off-cxl .chip.cxl,.cal.off-webinar .chip.webinar,.cal.off-key .chip.key,.cal.off-proposed .chip.proposed{display:none}
+/* Touchpoints: one column per stage. Calendar: the preview box under the timeline. */
+.tm[data-p],.tb[data-p],.chip[data-p]{cursor:pointer}.calm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}.calm[hidden]{display:none}.calm-b{background:var(--bg);border-radius:12px;width:min(640px,100%);max-height:85vh;overflow:auto;padding:16px 18px;box-shadow:0 4px 24px rgba(0,0,0,.25)}.calm-c .pv{max-width:none}.calm-m{margin:0 0 6px;font-size:14px}.calp-h{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;font:700 16px var(--font-heading)}.calp-x{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:6px;font:700 13px var(--font-heading);padding:2px 8px;cursor:pointer}.tsep{height:10px;border-bottom:1px solid var(--line)}
+.stagec{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}.stage{background:var(--card);border-radius:12px;padding:12px 14px;border-top:3px solid var(--teal);min-width:0;box-shadow:0 2px 12px rgba(0,0,0,0.05)}.stage h3{margin:0 0 8px;font-size:16px}.mo{margin:0 0 9px;font-size:14px;line-height:1.3}.mo span{display:block;font-size:12px;color:var(--muted)}
+footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+@media (max-width: 560px) { .tabs button { padding: 8px 10px; font-size: 14px; } th, td { padding: 6px; } .rec { grid-template-columns: 1fr; } .rec .lvl { grid-row: auto; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- The scale badge always sits next to the title: class "scale" for small-c, "scale big" for big-C. -->
+  <h1>{{CAMPAIGN_NAME}} <span class="{{SCALE_CLASS}}" title="Campaign scale">{{SCALE}}</span></h1>
+  <!-- One line: KPI and progress, dates, and "Part of: <main>" (linked to its page) only when the campaign has a main campaign. Nothing else goes above the tabs. -->
+  <div class="meta">{{KPI_LINE}}{{PART_OF}} · Updated {{UPDATED}}</div>
+  <div class="stages" aria-hidden="true">{{STAGE_SPANS}}</div>
+  <div class="stage-label">Stage: {{STAGE}}</div>
+  <div class="tabs" role="tablist" data-group="main">
+    <button role="tab" aria-selected="true" data-tab="brief">Brief</button>
+    <button role="tab" aria-selected="false" data-tab="touchpoints">Touchpoints</button>
+    <button role="tab" aria-selected="false" data-tab="channels">Channels</button>
+    <button role="tab" aria-selected="false" data-tab="todos">To-dos</button>
+    <button role="tab" aria-selected="false" data-tab="results">Results</button>
+    {{LINKED_TAB_BUTTON}}
+  </div>
+  <section class="panel active" id="brief" role="tabpanel">{{BRIEF_PANEL}}</section>
+  <section class="panel" id="touchpoints" role="tabpanel">{{TOUCHPOINTS_PANEL}}</section>
+  <!-- Channels tab. Fill this page by slot, and never paste a slot into this note. First the Calendar sub-tab, then the channel sub-tabs, each opening on its plan. Last, the review: a closed details fold holding <div class="card qa-summary">top three fixes, scores table with a "Claude (self-review)" column, one note line</div>, the marker comment /qa-summary, and the full list.
+       Preview blocks, one per piece:
+       Email:  <div class="pv pv-email"><div class="pv-head"><div class="from">From name</div><div class="subj">Subject</div><div class="pre">Pre-header</div></div><div class="pv-body">Body<br><span class="pv-btn">Button</span></div></div>
+       Ad:     <div class="pv pv-ad"><div class="pv-body">Primary text</div><div class="pv-img"><div><span class="on-img">Image text</span>What the image shows</div></div><div class="pv-foot"><span class="hl">Headline</span><span class="pv-btn">CTA</span></div></div>
+       Post:   <div class="pv pv-post"><div class="pv-head"><div class="from">Poster, role</div></div><div class="pv-body">Text</div><div class="pv-img">What the visual shows</div></div>
+       Then <p class="counts">Subject 38 characters · body 112 words</p>, the copy fields, and the piece's review items. -->
+  <section class="panel" id="channels" role="tabpanel">{{CHANNELS_PANEL}}{{QA_SUMMARY}}</section>
+  <section class="panel" id="todos" role="tabpanel">{{TODOS_PANEL}}</section>
+  <section class="panel" id="results" role="tabpanel">{{RESULTS_PANEL}}</section>
+  {{LINKED_PANEL}}
+  <div class="calm" role="dialog" aria-modal="true" aria-label="Piece preview" hidden><div class="calm-b"><div class="calp-h"><span class="calm-t"></span><button type="button" class="calp-x">Close</button></div><div class="calm-c"></div></div></div>
+  <footer>Made with the CXL Campaign Engine. The files in the campaign folder are the source; this page is a view of them.</footer>
+</div>
+<script>
+(function () {
+  function bindGroup(btnSel, paneSel, onShow) {
+    var btns = document.querySelectorAll(btnSel);
+    function show(id) {
+      btns.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'); });
+      document.querySelectorAll(paneSel).forEach(function (p) { p.classList.toggle('active', p.id === id); });
+      if (onShow) onShow(id);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
+    return show;
+  }
+  var showMain = bindGroup('.tabs button', '.panel', function (id) { try { history.replaceState(null, '', '#' + id); } catch (e) {} });
+  // Sub-tabs and view switches work inside their own tab: Channels has a sub-tab per channel.
+  function bindLocal(barSel, paneSel) {
+    document.querySelectorAll(barSel).forEach(function (bar) {
+      var scope = bar.closest('.panel') || document;
+      var btns = bar.querySelectorAll('button');
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          btns.forEach(function (o) { o.setAttribute('aria-selected', o === b ? 'true' : 'false'); });
+          scope.querySelectorAll(paneSel).forEach(function (p) { p.classList.toggle('active', p.id === b.dataset.tab); });
+        });
+      });
+    });
+  }
+  bindLocal('.subtabs', '.subpanel');
+  bindLocal('.views', '.view');
+  (function(){var m=document.querySelector('.calm');if(!m)return;var body=m.querySelector('.calm-c'),ttl=m.querySelector('.calm-t'),x=m.querySelector('.calp-x'),last=null;function close(){m.hidden=true;document.body.style.overflow='';if(last)last.focus();}function open(id,t,el){var ids=id.split(','),many=ids.length>1;last=el;body.innerHTML='';ttl.textContent=t;ids.forEach(function(one,i){var d=document.querySelector('[data-piece="'+one+'"]');if(!d){var p=document.createElement('p');p.className='empty';p.textContent='Not drafted yet.';body.appendChild(p);return;}var n=d.querySelector('summary').textContent.replace(/(Pass|Close|Fail)$/,'');if(!many)ttl.textContent=n;if(i===0)[['Target',d.dataset.target],['Spec',d.dataset.spec]].forEach(function(r){if(!r[1])return;var q=document.createElement('p');q.className='calm-m';var b=document.createElement('strong');b.textContent=r[0]+': ';q.appendChild(b);q.appendChild(document.createTextNode(r[1]));body.appendChild(q);});if(many){var h=document.createElement('h3');h.textContent=n;body.appendChild(h);}[].forEach.call(d.children,function(c){if(c.tagName!=='SUMMARY')body.appendChild(c.cloneNode(true));});});m.hidden=false;document.body.style.overflow='hidden';x.focus();}x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close();});document.querySelectorAll('[data-p]').forEach(function(e){function go(){open(e.dataset.p,e.dataset.t||e.textContent,e);}e.addEventListener('click',go);e.addEventListener('keydown',function(k){if(k.key==='Enter'||k.key===' '){k.preventDefault();go();}});});})();
+  document.querySelectorAll('.calf button').forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',on?'false':'true');document.querySelector('.cal').classList.toggle('off-'+b.dataset.st,on);});});
+  var start = (location.hash || '').slice(1);
+  if (start && document.getElementById(start)) showMain(start);
+  document.querySelectorAll('.cp').forEach(function (btn) {
+    var label = btn.querySelector('.lbl'), tip = btn.querySelector('.tip'), orig = label.textContent;
+    btn.addEventListener('click', function () {
+      function done(ok) { label.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function () { label.textContent = orig; btn.classList.remove('show'); }, 2200); }
+      function selectIt() { btn.classList.add('show'); var r = document.createRange(); r.selectNodeContents(tip); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      try {
+        navigator.clipboard.writeText(btn.dataset.prompt).then(function () { done(true); }, function () { selectIt(); done(false); });
+      } catch (e) { selectIt(); done(false); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
